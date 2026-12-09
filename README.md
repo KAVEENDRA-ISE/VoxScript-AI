@@ -2,6 +2,22 @@
 
 Record speech, edit the live transcript and search saved notes in one browser workspace. Mixed Hindi and English can appear in the same sentence. An optional English preview translates Hindi and Kannada text while keeping the original editable.
 
+## Assignment demo and hosting decision
+
+I chose a free [Cloudflare Quick Tunnel](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/) to share VoxScript within the submission deadline. This let me keep the tested local setup while avoiding the time and cost of provisioning a separate GPU server. The laptop runs FastAPI and the React dashboard, an NVIDIA RTX 3050 runs Whisper large-v3-turbo, and the CPU handles translation. Neon PostgreSQL stores the saved transcripts in the cloud.
+
+**The demo link is temporary.** Cloudflare forwards public HTTPS requests to the laptop. The demo is available only while the laptop is awake, connected to the internet and running both VoxScript and the tunnel. Restarting the tunnel can change the URL. Permanent cloud hosting remains future work.
+
+### For reviewers
+
+Open the HTTPS link shared with the submission while the demo is active. If it has expired, follow the [local setup](#run-locally) below. SQLite works without Neon credentials.
+
+1. Allow microphone access, select **Hindi + English** and record “कल मेरी meeting है, so I need to prepare.”
+2. Stop recording and check that the transcript includes both languages. Select **Translate to English** and compare the preview with the original.
+3. Open **History**, refresh the page and reopen the saved note in the same browser. A new tunnel hostname can start a separate history session.
+
+Anyone with the link can use the demo. Use non-sensitive test speech. Audio travels through the tunnel to the host for processing, and saved text persists in Neon after the tunnel closes.
+
 ## Run locally
 
 Use Python 3.11 and Node.js 22.12+ for a source checkout. In PowerShell at the repository root, run the following once. Skip the copy step if you already have a private .env file.
@@ -9,12 +25,33 @@ Use Python 3.11 and Node.js 22.12+ for a source checkout. In PowerShell at the r
 ```powershell
 py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r backend\requirements.txt
-Copy-Item .env.example .env
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
 .\scripts\rebuild.bat
+```
+
+For a CPU-only machine, set `MODEL=small` and `VOX_DEVICE=cpu` in `.env` before starting. For NVIDIA on Windows, see [GPU setup](docs/setup.md).
+
+```powershell
 .\Run-Windows.bat
 ```
 
-Open [VoxScript](http://127.0.0.1:7860) and allow microphone access. For CPU use, set MODEL=small and VOX_DEVICE=cpu in .env before launch. For NVIDIA on Windows see [setup](docs/setup.md). The first recording downloads model weights. Allow extra time before stopping the first test.
+Open [VoxScript](http://127.0.0.1:7860) and allow microphone access. The first recording downloads model weights. Allow extra time before stopping the first test.
+
+## Share a temporary demo from Windows
+
+Start VoxScript locally and verify that recording works. Keep the server running. Install the Cloudflare client once in a separate PowerShell window.
+
+```powershell
+winget install --id Cloudflare.cloudflared
+```
+
+Open a fresh PowerShell window and run the following command.
+
+```powershell
+cloudflared tunnel --url http://127.0.0.1:7860
+```
+
+Open the generated `https://…trycloudflare.com` address on another device and test recording before sharing the link. Keep both processes running during review. Press **Ctrl+C** in the tunnel window to end public access.
 
 ## How it works
 
