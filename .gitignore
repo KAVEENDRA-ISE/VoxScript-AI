@@ -1,0 +1,11 @@
+node_modules/
+.venv/
+__pycache__/
+*.db*
+.env*
+.venv-old/
+dist/
+*.wav
+*.mp3
+*.pem
+!.env.example
