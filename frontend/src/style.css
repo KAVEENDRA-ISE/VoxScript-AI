@@ -562,3 +562,30 @@ h3 {
 .history-tools option { background: var(--card); color: var(--ink); }
 .history-tools .link, .history-tools span { line-height: 42px; padding: 0; }
 .history-tools span { color: var(--muted); font-size: 13px; }
+
+.pdf-export {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.pdf-export button { display: inline-flex; align-items: center; gap: 6px; }
+.transcript-print { display: none; }
+@media print {
+  @page { margin: 20mm 18mm; }
+  body, body.dark { background: white; color: #18192b; color-scheme: light; }
+  #root:has(.transcript-print) .shell { display: none; }
+  .transcript-print {
+    display: block;
+    font: 12pt/1.7 "Segoe UI", "Noto Sans", "Nirmala UI", sans-serif;
+    overflow-wrap: anywhere;
+  }
+  .print-brand { color: #513cb7; font-size: 10pt; font-weight: 700; }
+  .transcript-print h1 { margin: 12pt 0 4pt; font-size: 21pt; line-height: 1.3; color: #18192b; }
+  .print-details { font-size: 10pt; color: #464b60; border-bottom: 1px solid #ced1de; padding-bottom: 12pt; margin-bottom: 14pt; }
+  .print-brand, .transcript-print h1, .print-details { break-after: avoid; }
+  .print-text { white-space: pre-wrap; orphans: 3; widows: 3; }
+}
