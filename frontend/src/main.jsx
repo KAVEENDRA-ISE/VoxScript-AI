@@ -1,3 +1,4 @@
+import { historyRows } from "./history.mjs";
 import Translation from "./Translation.jsx";
 import React, { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
@@ -236,10 +237,11 @@ function App() {
       );
     }
   }
-  const filtered = notes.filter((x) =>
-    (x.title + " " + x.content).toLowerCase().includes(q.toLowerCase()),
-  );
   const history = page === "History";
+  const [order, setOrder] = useState("newest");
+  const [day, setDay] = useState("");
+  const filtered = historyRows(notes, q, history ? day : "", history ? order : "newest");
+  const hasFilter = Boolean(q.trim() || (history && day));
   const duration = notes.reduce((a, x) => a + x.seconds, 0);
   const stats = [
     [FileText, "Transcripts", notes.length],
@@ -480,6 +482,30 @@ function App() {
                 onChange={(e) => search(e.target.value)}
               />
             </label>
+            {history && (
+              <div className="history-tools">
+                <div>
+                  <label htmlFor="history-order">Sort by</label>
+                  <select id="history-order" value={order} onChange={e => setOrder(e.target.value)}>
+                    <option value="newest">Newest first</option>
+                    <option value="oldest">Oldest first</option>
+                    <option value="title">Title A–Z</option>
+                    <option value="longest">Longest first</option>
+                    <option value="shortest">Shortest first</option>
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="history-day">Date created</label>
+                  <input id="history-day" type="date" value={day} onChange={e => setDay(e.target.value)} />
+                </div>
+                <button className="link" onClick={() => {
+                  search("");
+                  setDay("");
+                  setOrder("newest");
+                }}>Reset filters</button>
+                {!loading && !historyError && <span role="status">{filtered.length} of {notes.length} transcripts</span>}
+              </div>
+            )}
             <button className="link" disabled={busy} onClick={refreshHistory}>
               {loading ? "Loading history…" : "Refresh history"}
             </button>
@@ -487,9 +513,9 @@ function App() {
             {!loading && !historyError && !filtered.length && (
               <center>
                 <FileText />
-                <h3>{q ? "No matches" : "No transcripts for this browser"}</h3>
-                {q
-                  ? "Try another search."
+                <h3>{hasFilter ? "No matches" : "No transcripts for this browser"}</h3>
+                {hasFilter
+                  ? "Try another search or clear the filters."
                   : "Use the same browser profile and web address you recorded with."}
               </center>
             )}
