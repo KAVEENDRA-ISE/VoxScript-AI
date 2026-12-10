@@ -261,6 +261,19 @@ function App() {
     window.scrollTo(0, 0);
   }
   return (
+    <>
+    {!history && n.content.trim() && (
+      <div className="transcript-print">
+        <div className="print-brand">VoxScript AI / Transcript</div>
+        <h1 dir="auto">{n.title.trim() || "Untitled transcript"}</h1>
+        <div className="print-details">
+          {n.created ? "Created" : "Exported"} {new Date(n.created || Date.now()).toLocaleDateString("en-IN", {
+            day: "numeric", month: "long", year: "numeric",
+          })} · {clock(n.seconds)} · {n.content.trim().split(/\s+/).length} words
+        </div>
+        <div className="print-text" dir="auto">{n.content}</div>
+      </div>
+    )}
     <div className="shell">
       <nav>
         <b>
@@ -451,6 +464,14 @@ function App() {
                     Save transcript
                   </button>
                 </div>
+                <div className="pdf-export">
+                  <button type="button" className="link"
+                    disabled={busy || !n.content.trim()}
+                    onClick={() => window.print()}>
+                    <FileText aria-hidden="true" /> Export PDF
+                  </button>
+                  <span>Choose “Save as PDF” in the print dialog.</span>
+                </div>
                 <Translation
                   key={n.id || "draft"}
                   text={n.content}
@@ -542,6 +563,7 @@ function App() {
         </main>
       </div>
     </div>
+    </>
   );
 }
 createRoot(document.getElementById("root")).render(<App />);
